@@ -5,7 +5,12 @@ A local copy of the bilingual Manstone Interiors website for Windows, macOS, and
 ## Run locally
 
 1. Install [Node.js 24 LTS](https://nodejs.org/) and open a new terminal. Run `node --version` to check the installation.
-2. Extract the ZIP. Open a terminal in the extracted `manstone-interiors-website` folder, where `package.json` is located.
+2. Clone the repository and open its folder. You can also use **Code → Download ZIP** on GitHub, extract it, and open the folder containing `package.json`.
+
+   ```sh
+   git clone https://github.com/Mitesh-C/mansion-interiors-website.git
+   cd mansion-interiors-website
+   ```
 3. Start the site.
 
    ```sh
@@ -33,7 +38,7 @@ The local server listens on `127.0.0.1` and grants dashboard access to browsers 
 
 ## Data and email
 
-The first run creates `.local-data/manstone.sqlite`. It stores quote requests, gallery entries, and uploaded images. Restarting the server keeps them. For a backup, stop the server and copy `.local-data/` somewhere private. The ZIP starts with the bundled concept renders and an empty quote database. The hosted site's uploads and customer records are separate.
+The first run creates `.local-data/manstone.sqlite`. It stores quote requests, gallery entries, and uploaded images. Restarting the server keeps them. For a backup, stop the server and copy `.local-data/` somewhere private. A fresh local checkout starts with the bundled concept renders and an empty quote database. The hosted site's uploads and customer records are separate.
 
 Local quote submissions are saved to the dashboard by default. To test real email delivery, copy `.env.example` to `.env` and set `RESEND_API_KEY` and `QUOTE_FROM_EMAIL` using your verified Resend sender. Restart the server after changing those settings. The notification recipient is configured in `src/pages.js` as `manstoneinteriors.mabelah@gmail.com`. Keep `.env` private. For a local demo, leave the email settings empty.
 

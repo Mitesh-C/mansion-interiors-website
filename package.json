@@ -1,0 +1,10 @@
+{
+  "name": "manstone-interiors-website",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node --env-file-if-exists=.env scripts/local.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}
