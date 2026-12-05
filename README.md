@@ -29,12 +29,12 @@ If port 3000 is busy, copy `.env.example` to `.env`, change `PORT` to an availab
 | Home | Open `/`. Switch between English and Arabic with the header toggle. |
 | Gallery | Open `/gallery`. Filter by product category or **Manstone Projects**. Click an image for the larger view. |
 | Contact and quotes | Open `/contact`. Submit the form with a name, project address, phone, email, and description. For testing, use fictitious details. |
-| Owner Dashboard | Open `/admin` or click **Owner sign-in**. The loopback-only local server opens the dashboard directly for local testing. |
+| Owner Dashboard | Open `/admin` or click **Owner sign-in**. Sign in with the fixed local owner credentials provided separately. Use **Sign out** in the dashboard when finished. |
 | Upload images | Choose a category, select up to five JPG, PNG, or WebP images of up to 8 MB each, enter an English and Arabic title for each, and click **Upload images**. |
 | Remove an image | Click **Remove image** on a gallery entry in the dashboard and confirm. |
 | Check quote requests | In the dashboard, select **Quote requests** to see submissions and delivery status. |
 
-The local server listens on `127.0.0.1` and grants dashboard access to browsers on the same computer. Keep this development server local. Use the hosted deployment and its owner authentication for public access.
+The local server listens on `127.0.0.1`. Admin access uses a server-side session that expires after eight hours or when the server restarts. The backend stores a salted password hash. Keep this development server local. Use the hosted deployment and its owner authentication for public access.
 
 ## Data and email
 
@@ -51,4 +51,5 @@ Local quote submissions are saved to the dashboard by default. To test real emai
 - `assets/` contains the SVG logo and built-in WebP images.
 - `drizzle/` contains the database schema.
 - `scripts/local.mjs` runs the local HTTP server and SQLite storage.
+- `scripts/admin-verifier.mjs` contains the backend username and salted password verifier.
 - `scripts/build.mjs` bundles the site into `dist/`. Restart after editing source files to rebuild, or run `npm run build` for a build without starting the server.
