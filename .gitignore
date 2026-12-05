@@ -4,3 +4,4 @@ dist/
 .wrangler/
 .local-data/
 !.env.example
+.netlify/

@@ -53,3 +53,7 @@ Local quote submissions are saved to the dashboard by default. To test real emai
 - `scripts/local.mjs` runs the local HTTP server and SQLite storage.
 - `scripts/admin-verifier.mjs` contains the backend username and salted password verifier.
 - `scripts/build.mjs` bundles the site into `dist/`. Restart after editing source files to rebuild, or run `npm run build` for a build without starting the server.
+
+## Netlify preview
+
+See [NETLIFY.md](NETLIFY.md) for the Netlify Deploy Preview, Supabase schema, and environment settings.
