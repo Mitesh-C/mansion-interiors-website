@@ -95,7 +95,7 @@ function contact(ar, status='') {
   <p class="form-note">${l('We use these details to respond to your quote request.','نستخدم هذه التفاصيل للرد على طلب عرض السعر.')}</p>
   <button class="button" type="submit">${l('Send quote request','أرسل طلب عرض السعر')}</button></form></section></section>`);
 }
-function adminPage(ar, items, quotes, notice, mailEnabled) {
+function adminPage(ar, items, quotes, notice, mailEnabled, localAdmin) {
   const l=(en,rtl)=>pick(ar,en,rtl);
   const formPath=(path)=>link(path,ar);
   const titleFields = `<fieldset class="upload-titles"><legend dir="auto">${l('Image titles','عناوين الصورة')}</legend>
@@ -106,7 +106,7 @@ function adminPage(ar, items, quotes, notice, mailEnabled) {
   const notices = {uploaded:l('Upload complete.','اكتمل رفع الصور.'), removed:l('Image removed from the gallery.','أُزيلت الصورة من المعرض.'), retried:l('Email delivery status updated.','تم تحديث حالة إرسال البريد.')};
   return layout(ar,'/admin',l('Dashboard','لوحة التحكم'),`
   <section class="shell page"><p class="eyebrow ink"><i></i>${l('Owner dashboard','لوحة تحكم المالك')}</p><h1>${l('Manage your website.','أدر موقعك.')}</h1>
-  <nav class="filters" aria-label="${l('Dashboard sections','أقسام لوحة التحكم')}"><a href="#manage">${l('Gallery images','صور المعرض')}</a><a href="#requests">${l('Quote requests','طلبات عروض الأسعار')}</a></nav>
+  <nav class="filters" aria-label="${l('Dashboard sections','أقسام لوحة التحكم')}"><a href="#manage">${l('Gallery images','صور المعرض')}</a><a href="#requests">${l('Quote requests','طلبات عروض الأسعار')}</a>${localAdmin ? `<form method="post" action="${link('/admin/logout',ar)}"><button class="button small" type="submit">${l('Sign out','تسجيل الخروج')}</button></form>` : ''}</nav>
   ${notices[notice]?`<p class="notice" role="status">${notices[notice]}</p>`:''}
   <section class="admin-section" id="manage"><h2>${l('Gallery images','صور المعرض')}</h2>
   <form class="admin-upload" method="post" action="${formPath('/api/admin/images')}" enctype="multipart/form-data">

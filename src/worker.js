@@ -160,7 +160,7 @@ async function handle(request,env,ctx) {
       }
       if (!isOwner(request,env)) return messagePage(ar,l('Owner access only.','الدخول للمالك فقط.'),l('Sign in with the site owner’s account to access the dashboard.','سجّل الدخول بحساب مالك الموقع للوصول إلى لوحة التحكم.'),'/',403);
       const [items,{results:quotes}]=await Promise.all([getGallery(env),env.DB.prepare('SELECT * FROM quotes ORDER BY created_at DESC, id DESC').all()]);
-      return html(adminPage(ar,items,quotes,path.slice(7) || url.searchParams.get('notice'),isMailEnabled(env)));
+      return html(adminPage(ar,items,quotes,path.slice(7) || url.searchParams.get('notice'),isMailEnabled(env),env.LOCAL_ADMIN));
     }
   }
   if (method==='POST' && path==='/api/quotes') return storeQuote(request,env,ar,ctx);
