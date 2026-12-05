@@ -95,7 +95,7 @@ function contact(ar, status='') {
   <p class="form-note">${l('We use these details to respond to your quote request.','نستخدم هذه التفاصيل للرد على طلب عرض السعر.')}</p>
   <button class="button" type="submit">${l('Send quote request','أرسل طلب عرض السعر')}</button></form></section></section>`);
 }
-function adminPage(ar, items, quotes, notice, mailEnabled, localAdmin) {
+function adminPage(ar, items, quotes, notice, mailEnabled, localAdmin, directUpload) {
   const l=(en,rtl)=>pick(ar,en,rtl);
   const formPath=(path)=>link(path,ar);
   const titleFields = `<fieldset class="upload-titles"><legend dir="auto">${l('Image titles','عناوين الصورة')}</legend>
@@ -109,12 +109,13 @@ function adminPage(ar, items, quotes, notice, mailEnabled, localAdmin) {
   <nav class="filters" aria-label="${l('Dashboard sections','أقسام لوحة التحكم')}"><a href="#manage">${l('Gallery images','صور المعرض')}</a><a href="#requests">${l('Quote requests','طلبات عروض الأسعار')}</a>${localAdmin ? `<form method="post" action="${link('/admin/logout',ar)}"><button class="button small" type="submit">${l('Sign out','تسجيل الخروج')}</button></form>` : ''}</nav>
   ${notices[notice]?`<p class="notice" role="status">${notices[notice]}</p>`:''}
   <section class="admin-section" id="manage"><h2>${l('Gallery images','صور المعرض')}</h2>
-  <form class="admin-upload" method="post" action="${formPath('/api/admin/images')}" enctype="multipart/form-data">
+  <form class="admin-upload"${directUpload?' data-direct-upload':''} method="post" action="${formPath('/api/admin/images')}" enctype="multipart/form-data">
   <label>${l('Category','الفئة')}<select name="category">${Object.entries(categoryNames).map(([id,values])=>`<option value="${id}">${values[ar?1:0]}</option>`).join('')}</select></label>
   <label>${l('Image files','ملفات الصور')}<input name="image" type="file" required multiple accept="image/jpeg,image/png,image/webp" aria-describedby="upload-hint" data-max-files="${maxImages}" data-max-bytes="${maxImage}"></label>
   <p class="form-note upload-hint" id="upload-hint">${uploadHint}</p>
   <div class="upload-title-list">${titleFields}</div>
   <template id="upload-titles-template">${titleFields}</template>
+  <p class="form-note upload-hint" data-upload-status role="status" hidden></p>
   <button class="button" type="submit">${l('Upload images','ارفع الصور')}</button></form>
   <div class="admin-images">${items.map(item=>`<article><img src="${esc(item.src)}" alt="" loading="lazy"><div><h3>${esc(item[ar?'title_ar':'title_en'])}</h3><form method="post" action="${formPath('/api/admin/images/'+item.id+'/remove')}" data-confirm="${l('Remove this image from the gallery?','هل تريد إزالة هذه الصورة من المعرض؟')}"><button class="text-button">${l('Remove image','أزل الصورة')}</button></form></div></article>`).join('') || `<p>${l('Your gallery is empty.','المعرض فارغ.')}</p>`}</div></section>
   <section class="admin-section" id="requests"><h2>${l('Quote requests','طلبات عروض الأسعار')}</h2>
