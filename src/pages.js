@@ -13,6 +13,11 @@ const seed = [
   ['window','Full-height bronze windows','نوافذ برونزية ممتدة من الأرض إلى السقف']
 ].map(([category,title_en,title_ar])=>({id:'seed-'+category,category,title_en,title_ar,src:'/assets/'+category+'.webp'}));
 
+const icons={
+  phone:'<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>',
+  instagram:'<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+  location:'<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
+};
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 }
@@ -39,8 +44,7 @@ function layout(ar,path,title,content,{description,category}={}) {
   </div></header><main id="main">${content}</main>
   <footer class="footer"><div class="shell footer-inner">
   <a class="brand" href="${link('/',ar)}" aria-label="Manstone Interiors">${wordmark()}</a>
-  <div class="footer-links"><a dir="ltr" href="tel:+96891239455">${phone}</a><a dir="ltr" href="https://www.instagram.com/manstone.interiors/">@manstone.interiors</a><a href="${link('/admin',ar)}">${l('Owner sign-in','دخول المالك')}</a></div>
-  </div></footer></body></html>`;
+  <div class="footer-links"><a class="footer-link" dir="ltr" href="tel:+96891239455">${icons.phone}<span>${phone}</span></a><a class="footer-link" dir="ltr" href="https://www.instagram.com/manstone.interiors/">${icons.instagram}<span>@manstone.interiors</span></a><a class="footer-link" href="https://maps.app.goo.gl/wpV5nzpyzRB8EWMC8" target="_blank" rel="noopener noreferrer">${icons.location}<span>${l('Location','الموقع')}</span></a></div></footer></body></html>`;
 }
 
 const productText={

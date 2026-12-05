@@ -29,7 +29,7 @@ If port 3000 is busy, copy `.env.example` to `.env`, change `PORT` to an availab
 | Home | Open `/`. Switch between English and Arabic with the header toggle. |
 | Gallery | Open `/gallery`. Filter by product category or **Manstone Projects**. Click an image for the larger view. |
 | Contact and quotes | Open `/contact`. Submit the form with a name, project address, phone, email, and description. For testing, use fictitious details. |
-| Owner Dashboard | Open `/admin` or click **Owner sign-in**. Sign in with the fixed local owner credentials provided separately. Use **Sign out** in the dashboard when finished. |
+| Owner Dashboard | Open `/admin` directly. The footer no longer links to it. Sign in with the fixed local owner credentials provided separately. Use **Sign out** in the dashboard when finished. |
 | Upload images | Choose a category, select up to five JPG, PNG, or WebP images of up to 8 MB each, enter an English and Arabic title for each, and click **Upload images**. |
 | Remove an image | Click **Remove image** on a gallery entry in the dashboard and confirm. |
 | Check quote requests | In the dashboard, select **Quote requests** to see submissions and delivery status. |
