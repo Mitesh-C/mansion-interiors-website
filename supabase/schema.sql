@@ -38,15 +38,16 @@ create table if not exists public.manstone_rate_limits (
   started_at timestamptz not null
 );
 
-create or replace function public.manstone_use_limit(attempt_id text, max_count integer)
+drop function if exists public.manstone_use_limit(text, integer);
+create or replace function public.manstone_use_limit(attempt_id text, max_count integer, window_seconds integer default 60)
 returns boolean language plpgsql security invoker set search_path = '' as $$
 declare used_count integer;
 begin
   insert into public.manstone_rate_limits as limits (id, count, started_at)
   values (attempt_id, 1, now())
   on conflict (id) do update set
-    count = case when limits.started_at <= now() - interval '1 minute' then 1 else least(limits.count + 1, max_count + 1) end,
-    started_at = case when limits.started_at <= now() - interval '1 minute' then now() else limits.started_at end
+    count = case when limits.started_at <= now() - make_interval(secs => window_seconds) then 1 else least(limits.count + 1, max_count + 1) end,
+    started_at = case when limits.started_at <= now() - make_interval(secs => window_seconds) then now() else limits.started_at end
   returning count into used_count;
   return used_count <= max_count;
 end;
@@ -62,8 +63,8 @@ revoke all on public.manstone_gallery, public.manstone_hidden_seed, public.manst
   public.manstone_sessions, public.manstone_rate_limits from public, anon, authenticated;
 grant select, insert, update, delete on public.manstone_gallery, public.manstone_hidden_seed,
   public.manstone_quotes, public.manstone_sessions, public.manstone_rate_limits to service_role;
-revoke all on function public.manstone_use_limit(text, integer) from public, anon, authenticated;
-grant execute on function public.manstone_use_limit(text, integer) to service_role;
+revoke all on function public.manstone_use_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.manstone_use_limit(text, integer, integer) to service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('manstone-gallery', 'manstone-gallery', false, 8388608, array['image/jpeg','image/png','image/webp'])

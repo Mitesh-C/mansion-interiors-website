@@ -73,7 +73,7 @@ export function createSupabase(projectUrl, secret, request = fetch) {
       remove:(id) => rest(sessionTable,'DELETE',idFilter(id)),
       expire:(now) => rest(sessionTable,'DELETE',{expires_at:'lte.'+now.toISOString()})
     },
-    rateLimit:(key,max) => rest('rpc/manstone_use_limit','POST',{}, {attempt_id:key,max_count:max}),
+    rateLimit:(key,max,windowSeconds=60) => rest('rpc/manstone_use_limit','POST',{}, {attempt_id:key,max_count:max,window_seconds:windowSeconds}),
     clearRateLimits:(now) => rest('manstone_rate_limits','DELETE',{started_at:'lt.'+now.toISOString()}),
     uploads:{
       create:(rows) => rest(imageTable,'POST',{},rows,'return=minimal'),

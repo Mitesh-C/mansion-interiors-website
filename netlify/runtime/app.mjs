@@ -165,6 +165,13 @@ export function createApp(settings, { request = fetch } = {}) {
     if (method==='POST' && path==='/api/quotes' && !storage) {
       return new Response(label('Quote requests are temporarily unavailable. Please contact us by phone or email.','طلبات عروض الأسعار غير متاحة مؤقتًا. يرجى التواصل معنا بالهاتف أو البريد الإلكتروني.'),{status:503,headers:{...noStore,'Content-Type':'text/plain; charset=utf-8'}});
     }
+    if (method==='POST' && path==='/api/quotes') {
+      // Hash the address so the table never stores raw visitor IPs.
+      const visitor=createHmac('sha256',settings.SUPABASE_SECRET_KEY).update(context.ip ?? 'unknown').digest('hex');
+      if (!await storage.rateLimit('quote:'+visitor,5,3600)) {
+        return new Response(label('Too many quote requests. Please try again later or contact us by phone.','طلبات كثيرة. يرجى المحاولة لاحقًا أو التواصل معنا بالهاتف.'),{status:429,headers:{...noStore,'Content-Type':'text/plain; charset=utf-8','Retry-After':'3600'}});
+      }
+    }
     if (adminPath && url.protocol!=='https:' && !localHttp) return json({error:'HTTPS required'},403);
 
     const headers=new Headers(original.headers);
@@ -245,6 +252,10 @@ export function createApp(settings, { request = fetch } = {}) {
       waitUntil(job) { jobs.push(background(context,job)); }
     });
     if (!context.waitUntil) await Promise.all(jobs);
+    if (method==='GET' && response.status===200 && /^\/media\/[0-9a-f-]{36}$/.test(path)) {
+      // Image ids are random UUIDs, so a short public cache keeps views off the function.
+      response.headers.set('Cache-Control','public, max-age=3600');
+    }
     if (storage && adminPath && response.headers.has('Content-Security-Policy')) {
       response.headers.set('Content-Security-Policy',response.headers.get('Content-Security-Policy')+'; connect-src \'self\' '+storage.origin+'; frame-ancestors \'none\'');
     }

@@ -8,6 +8,8 @@ const images=[];
 const quotes=[];
 const sessions=new Map();
 let attempts=0;
+let quoteAttempts=0;
+let lastWindow;
 const secret='test-backend-key';
 const storageOrigin='https://example.supabase.co';
 const photo=await readFile('assets/kitchen.webp');
@@ -41,6 +43,7 @@ async function upstream(url,options) {
   }
   if(path.endsWith('/rpc/manstone_use_limit')) {
     const body=JSON.parse(options.body);
+    if (body.attempt_id.startsWith('quote:')) { lastWindow=body.window_seconds; return Response.json(++quoteAttempts<=body.max_count); }
     return Response.json(body.attempt_id.startsWith('login:') ? ++attempts<=8 : true);
   }
   if (id==='manstone_sessions') {
@@ -124,6 +127,7 @@ const fullId=new URL(batch.urls[2]).pathname.split('/').at(-1);
 const media=await request('/media/'+fullId);
 assert.equal(media.status,200);
 assert.equal((await media.arrayBuffer()).byteLength,fullSize.length);
+assert.equal(media.headers.get('Cache-Control'),'public, max-age=3600');
 assert.equal((await post('/api/admin/images/'+fullId+'/remove',{},cookie)).status,303);
 assert.equal((await request('/media/'+fullId)).status,404);
 assert.equal((await post('/api/admin/images/prepare',{category:'manstone-projects',images:[{...entries[0],size_bytes:8*1024*1024+1}]},cookie)).status,400);
@@ -132,6 +136,10 @@ const quote=await request('/api/quotes',{form:true,body:{name:'Netlify Preview T
 assert.equal(quote.status,303);
 assert.match(await get('/admin',cookie),/Netlify Preview Test/);
 assert.equal(quotes[0].email_status,'unavailable');
+assert.equal(lastWindow,3600);
+for(let i=0;i<4;i++) assert.equal((await request('/api/quotes',{form:true,body:{name:'Spam '+i,address:'x',phone:'90000000',email:'a@example.com',description:'x'}})).status,303);
+assert.equal((await request('/api/quotes',{form:true,body:{name:'Spam',address:'x',phone:'90000000',email:'a@example.com',description:'x'}})).status,429);
+assert.equal(quotes.length,5);
 assert.equal((await post('/admin/logout',{},cookie)).status,303);
 assert.match(await get('/admin',cookie),/autocomplete="current-password"/);
 for(let i=0;i<6;i++) assert.equal((await request('/admin/login',{form:true,body:{...signup,password:'wrong'}})).status,401);
