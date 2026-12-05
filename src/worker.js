@@ -29,10 +29,8 @@ function boundedText(value,max) {
 }
 function isMailEnabled(env) {return Boolean(env.RESEND_API_KEY && env.QUOTE_FROM_EMAIL);}
 async function getGallery(env) {
-  const [{results:custom}, {results:hidden}] = await Promise.all([
-    env.DB.prepare('SELECT id, category, title_en, title_ar FROM gallery ORDER BY created_at DESC, id').all(),
-    env.DB.prepare('SELECT id FROM hidden_seed').all()
-  ]);
+  const data=siteData(env);
+  const [custom,hidden]=await Promise.all([data.images(),data.hiddenImages()]);
   const hiddenIds=new Set(hidden.map(item=>item.id));
   return [...custom.map(item=>({...item,src:'/media/'+item.id})),...seed.filter(item=>!hiddenIds.has(item.id))];
 }
@@ -55,7 +53,7 @@ async function sendQuote(env,quote) {
       console.error('Quote notification request failed',error.name);
     }
   }
-  await env.DB.prepare("UPDATE quotes SET email_status=? WHERE id=? AND email_status!='sent'").bind(state,quote.id).run();
+  await siteData(env).setEmailStatus(quote.id,state);
 }
 function imageMime(bytes) {
   if (bytes[0]===255 && bytes[1]===216 && bytes[2]===255) return 'image/jpeg';
@@ -93,9 +91,7 @@ async function upload(request,env,ar) {
       staged.push(image.id);
       await env.BUCKET.put(image.id,await image.file.arrayBuffer(),{httpMetadata:{contentType:image.contentType}});
     }
-    await env.DB.batch(images.map(({id,en,rtl})=>
-      env.DB.prepare('INSERT INTO gallery (id, category, title_en, title_ar) VALUES (?, ?, ?, ?)').bind(id,category,en,rtl)
-    ));
+    await siteData(env).addImages(images.map(({id,en,rtl})=>({id,category,title_en:en,title_ar:rtl})));
   } catch(error) {
     const cleanup=await Promise.allSettled(staged.map(id=>env.BUCKET.delete(id)));
     if (cleanup.some(result=>result.status==='rejected')) console.error('Gallery upload cleanup failed');
@@ -114,8 +110,7 @@ async function storeQuote(request,env,ar,ctx) {
   if (!quote.name || !quote.address || !quote.description ||
       !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(quote.email) ||
       quote.phone.replace(/\D/g,'').length<7) return invalid();
-  await env.DB.prepare('INSERT INTO quotes (id, name, address, phone, email, description) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(quote.id,quote.name,quote.address,quote.phone,quote.email,quote.description).run();
+  await siteData(env).addQuote(quote);
   ctx.waitUntil(sendQuote(env,quote).catch(()=>console.error('Unable to update quote notification status')));
   return redirect(link('/contact/received',ar)+'#quote');
 }
@@ -127,6 +122,7 @@ async function handle(request,env,ctx) {
   const ar=arabicPath || url.searchParams.get('lang')==='ar';
   const l=(en,rtl)=>pick(ar,en,rtl);
   const method=request.method;
+  const data=siteData(env);
   if (method==='POST' && request.headers.get('Origin')!==url.origin) {
     return textResponse('Forbidden','text/plain; charset=utf-8',403,privateCache);
   }
@@ -149,18 +145,18 @@ async function handle(request,env,ctx) {
     }
     if (new RegExp('^/media/'+uuidPattern+'$').test(path)) {
       const id=path.slice(7);
-      const entry=await env.DB.prepare('SELECT id FROM gallery WHERE id=?').bind(id).first();
+      const entry=await data.image(id);
       if (!entry) return missing();
       const image=await env.BUCKET.get(id);
-      if (image) return textResponse(image.body,image.httpMetadata.contentType,200,{'Cache-Control':'no-cache',etag:image.httpEtag});
+      if (image) return textResponse(image.body,image.httpMetadata.contentType,200,{'Cache-Control':'no-cache',...(image.httpEtag?{etag:image.httpEtag}:{})});
     }
     if (path==='/admin' || /^\/admin\/(uploaded|removed|retried)$/.test(path)) {
       if (!request.headers.get('oai-authenticated-user-id')) {
         return html(layout(ar,path,l('Owner sign-in','دخول المالك'),`<section class="shell page"><h1>${l('Owner sign-in','دخول المالك')}</h1><a class="button" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(link('/admin',ar))}">${l('Sign in with ChatGPT','سجّل الدخول باستخدام ChatGPT')}</a></section>`));
       }
       if (!isOwner(request,env)) return messagePage(ar,l('Owner access only.','الدخول للمالك فقط.'),l('Sign in with the site owner’s account to access the dashboard.','سجّل الدخول بحساب مالك الموقع للوصول إلى لوحة التحكم.'),'/',403);
-      const [items,{results:quotes}]=await Promise.all([getGallery(env),env.DB.prepare('SELECT * FROM quotes ORDER BY created_at DESC, id DESC').all()]);
-      return html(adminPage(ar,items,quotes,path.slice(7) || url.searchParams.get('notice'),isMailEnabled(env),env.LOCAL_ADMIN));
+      const [items,quotes]=await Promise.all([getGallery(env),data.quotes()]);
+      return html(adminPage(ar,items,quotes,path.slice(7) || url.searchParams.get('notice'),isMailEnabled(env),env.LOCAL_ADMIN,env.DIRECT_UPLOAD));
     }
   }
   if (method==='POST' && path==='/api/quotes') return storeQuote(request,env,ar,ctx);
@@ -171,16 +167,16 @@ async function handle(request,env,ctx) {
     if (removal) {
       const id=removal[1];
       if (seed.some(item=>item.id===id)) {
-        await env.DB.prepare('INSERT OR IGNORE INTO hidden_seed (id) VALUES (?)').bind(id).run();
+        await data.hideImage(id);
       } else if (!id.startsWith('seed-')) {
         await env.BUCKET.delete(id);
-        await env.DB.prepare('DELETE FROM gallery WHERE id=?').bind(id).run();
+        await data.deleteImage(id);
       }
       return redirect(link('/admin/removed',ar)+'#manage');
     }
     const retry=new RegExp('^/api/admin/quotes/('+uuidPattern+')/email$').exec(path);
     if (retry) {
-      const quote=await env.DB.prepare('SELECT * FROM quotes WHERE id=?').bind(retry[1]).first();
+      const quote=await data.quote(retry[1]);
       if (!quote) return missing();
       await sendQuote(env,quote);
       return redirect(link('/admin/retried',ar)+'#requests');
@@ -188,6 +184,7 @@ async function handle(request,env,ctx) {
   }
   return messagePage(ar,l('Page not found.','الصفحة غير موجودة.'),l('Find the gallery and contact details from the home page.','يمكنك الوصول إلى المعرض وبيانات التواصل من الصفحة الرئيسية.'),'/',404);
 }
+export { boundedText, categoryNames, imageMime, maxImage, maxImages, layout, html };
 export default {
   async fetch(request,env,ctx) {
     try {return await handle(request,env,ctx);} catch(error) {
