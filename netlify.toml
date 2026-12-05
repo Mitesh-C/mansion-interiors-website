@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # The owner username is not a secret and also appears in the local-only scripts/admin-verifier.mjs.
+  SECRETS_SCAN_OMIT_KEYS = "MANSTONE_ADMIN_USER"
 
 [functions]
   node_bundler = "esbuild"
