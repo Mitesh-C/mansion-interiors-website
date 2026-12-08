@@ -1,7 +1,7 @@
 const security = {
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'same-origin',
-  'Content-Security-Policy':"default-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'"
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'"
 };
 const privateCache = {'Cache-Control':'no-store'};
 const publicCache = {'Cache-Control':'public, max-age=3600'};

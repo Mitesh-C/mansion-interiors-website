@@ -18,6 +18,7 @@ const icons={
   instagram:'<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
   location:'<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
 };
+const analytics = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "801a6ec2c2ea4856adad33f3cf50345e"}'></script><!-- End Cloudflare Web Analytics -->`;
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 }
@@ -35,7 +36,7 @@ function layout(ar,path,title,content,{description,category}={}) {
   <meta name="description" content="${esc(description ?? l('Manstone Interiors designs kitchens, wardrobes, dressing tables, doors and windows in Oman.','مانستون للتصميم الداخلي في عُمان. نصمّم المطابخ وخزائن الملابس وطاولات التسريحة والأبواب والنوافذ.'))}">
   <meta name="theme-color" content="#f8f5ef"><title>${esc(title)} | Manstone Interiors</title>
   <link rel="icon" href="/assets/manstone-logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
-  <script src="/site.js" defer></script></head><body>
+  <script src="/site.js" defer></script>${path.startsWith('/admin') ? '' : analytics}</head><body>
   <a class="skip" href="#main">${l('Skip to content','تخطَّ إلى المحتوى')}</a>
   <header class="header"><div class="shell header-inner">
   <a class="brand" href="${link('/',ar)}" aria-label="Manstone Interiors">${wordmark()}</a>

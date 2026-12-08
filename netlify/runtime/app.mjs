@@ -257,7 +257,10 @@ export function createApp(settings, { request = fetch } = {}) {
       response.headers.set('Cache-Control','public, max-age=3600');
     }
     if (storage && adminPath && response.headers.has('Content-Security-Policy')) {
-      response.headers.set('Content-Security-Policy',response.headers.get('Content-Security-Policy')+'; connect-src \'self\' '+storage.origin+'; frame-ancestors \'none\'');
+      // Admin pages upload straight to Supabase and do not load analytics, so replace the connect-src entirely.
+      response.headers.set('Content-Security-Policy',response.headers.get('Content-Security-Policy')
+        .replace(/connect-src [^;]*/,'connect-src \'self\' '+storage.origin)
+        .replace('script-src \'self\' https://static.cloudflareinsights.com','script-src \'self\'')+'; frame-ancestors \'none\'');
     }
     return response;
   }

@@ -91,6 +91,13 @@ const post=(path,body,cookie)=>request(path,{body,cookie});
 
 assert.match(await get('/'),/A home that feels/);
 assert.match(await get('/ar'),/dir="rtl"/);
+assert.match(await get('/'),/static\.cloudflareinsights\.com\/beacon\.min\.js.*801a6ec2c2ea4856adad33f3cf50345e/);
+assert.match(await get('/gallery'),/cloudflareinsights/);
+{
+  const csp=(await request('/')).headers.get('Content-Security-Policy');
+  assert.match(csp,/script-src 'self' https:\/\/static\.cloudflareinsights\.com/);
+  assert.match(csp,/connect-src 'self' https:\/\/cloudflareinsights\.com/);
+}
 assert.match(await get('/admin'),/autocomplete="current-password"/);
 assert.match(await get('/ar/admin'),/كلمة المرور/);
 assert.equal((await request('/')).headers.get('X-Robots-Tag'),'noindex, nofollow');
@@ -104,6 +111,9 @@ const setCookie=login.headers.get('Set-Cookie');
 assert.match(setCookie,/^__Host-manstone_admin=[a-f0-9]{64};.*HttpOnly; SameSite=Strict; Secure/);
 const cookie=setCookie.split(';')[0];
 assert.match(await get('/admin',cookie),/data-direct-upload/);
+assert.doesNotMatch(await get('/admin',cookie),/cloudflareinsights/);
+assert.doesNotMatch(await get('/admin'),/cloudflareinsights/);
+assert.doesNotMatch((await request('/admin',{cookie})).headers.get('Content-Security-Policy'),/cloudflareinsights/);
 assert.match((await request('/admin',{cookie})).headers.get('Content-Security-Policy'),/connect-src 'self' https:\/\/example\.supabase\.co/);
 assert(![...sessions.keys()][0].includes(cookie.split('=')[1]));
 
